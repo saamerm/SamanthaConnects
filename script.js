@@ -1,5 +1,7 @@
 /**
  * SAMANTHACONNECTS.COM — Interactive Behavior & Accessibility Enhancements
+ * Vanilla JS: Mobile Nav, Service Pillar Tabs, Portfolio Filtering,
+ * Scroll Reveal Animations, Subtle Metric Animation, and Email Copy Action.
  */
 
 (function () {
@@ -7,13 +9,17 @@
 
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* 1. Footer Year */
+  /* ------------------------------------------------------------------------
+     1. Footer Year
+     ------------------------------------------------------------------------ */
   const yearEl = document.getElementById("current-year");
   if (yearEl) {
     yearEl.textContent = String(new Date().getFullYear());
   }
 
-  /* 2. Accessible Mobile Navigation */
+  /* ------------------------------------------------------------------------
+     2. Accessible Mobile Navigation Menu
+     ------------------------------------------------------------------------ */
   const navToggle = document.querySelector(".nav-toggle");
   const primaryNav = document.getElementById("primary-nav");
 
@@ -40,7 +46,9 @@
     });
   }
 
-  /* 3. Interactive Service Pillar Tabs */
+  /* ------------------------------------------------------------------------
+     3. Interactive Service Pillar Tabs (with Keyboard Navigation)
+     ------------------------------------------------------------------------ */
   const tabs = Array.from(document.querySelectorAll('.pillar-tab[role="tab"]'));
   const panels = Array.from(document.querySelectorAll('.pillar-panel[role="tabpanel"]'));
 
@@ -85,18 +93,9 @@
     });
   });
 
-  const serviceSelect = document.getElementById("service-interest");
-  document.querySelectorAll("[data-prefill-service]").forEach((trigger) => {
-    trigger.addEventListener("click", () => {
-      if (!serviceSelect) return;
-      const value = trigger.getAttribute("data-prefill-service");
-      if (value) {
-        serviceSelect.value = value;
-      }
-    });
-  });
-
-  /* 4. Engagement Category Filtering */
+  /* ------------------------------------------------------------------------
+     4. Portfolio Category Filter Tags
+     ------------------------------------------------------------------------ */
   const filterButtons = Array.from(document.querySelectorAll(".filter-btn[data-filter]"));
   const portfolioCards = Array.from(document.querySelectorAll(".portfolio-card[data-category]"));
 
@@ -118,7 +117,9 @@
     });
   });
 
-  /* 5. Scroll Reveals & Metric Count-Up */
+  /* ------------------------------------------------------------------------
+     5. Scroll-Triggered Reveal Animations & Subtle Metric Count-Up
+     ------------------------------------------------------------------------ */
   const revealElements = Array.from(document.querySelectorAll("[data-reveal]"));
   const metricNumbers = Array.from(document.querySelectorAll(".metric-number[data-count-target]"));
 
@@ -189,62 +190,20 @@
     metricNumbers.forEach((el) => metricObserver.observe(el));
   }
 
-  /* 6. Contact Form (Formspree + Automatic Mailto Fallback) */
-  const contactForm = document.getElementById("contact-form");
-  const formStatus = document.getElementById("form-status");
+  /* ------------------------------------------------------------------------
+     6. One-Click Email Copy Helper
+     ------------------------------------------------------------------------ */
+  const copyBtn = document.getElementById("copy-email-btn");
+  const copyFeedback = document.getElementById("copy-feedback");
 
-  if (contactForm && formStatus) {
-    contactForm.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      formStatus.classList.remove("is-error");
-
-      if (!contactForm.checkValidity()) {
-        contactForm.reportValidity();
-        formStatus.textContent = "Please complete all required fields before sending.";
-        formStatus.classList.add("is-error");
-        return;
-      }
-
-      const actionUrl = contactForm.getAttribute("action") || "";
-      const formData = new FormData(contactForm);
-      const name = String(formData.get("name") || "").trim();
-      const email = String(formData.get("email") || "").trim();
-      const service = String(formData.get("service_interest") || "").trim();
-      const message = String(formData.get("message") || "").trim();
-
-      if (!actionUrl || actionUrl.includes("YOUR_FORMSPREE_ID")) {
-        const subject = encodeURIComponent(`[SamanthaConnects] ${service} Inquiry from ${name}`);
-        const body = encodeURIComponent(
-          `Name: ${name}\nEmail: ${email}\nService Interest: ${service}\n\nProject Brief:\n${message}`
-        );
-        formStatus.textContent = "Opening your email client to send directly to srileydrake@gmail.com...";
-        window.location.href = `mailto:srileydrake@gmail.com?subject=${subject}&body=${body}`;
-        return;
-      }
-
-      const submitBtn = contactForm.querySelector('button[type="submit"]');
-      if (submitBtn) submitBtn.disabled = true;
-      formStatus.textContent = "Sending your inquiry...";
-
+  if (copyBtn && copyFeedback) {
+    copyBtn.addEventListener("click", async () => {
+      const email = copyBtn.getAttribute("data-email") || "srileydrake@gmail.com";
       try {
-        const response = await fetch(actionUrl, {
-          method: "POST",
-          body: formData,
-          headers: { Accept: "application/json" },
-        });
-
-        if (response.ok) {
-          contactForm.reset();
-          formStatus.textContent = "Thank you—your inquiry has been received. Samantha will reply directly.";
-        } else {
-          throw new Error("Submission failed");
-        }
+        await navigator.clipboard.writeText(email);
+        copyFeedback.textContent = `Copied ${email} to your clipboard.`;
       } catch (_err) {
-        formStatus.textContent =
-          "There was an issue submitting the form. Please email srileydrake@gmail.com directly.";
-        formStatus.classList.add("is-error");
-      } finally {
-        if (submitBtn) submitBtn.disabled = false;
+        copyFeedback.textContent = `Email directly at ${email}.`;
       }
     });
   }
