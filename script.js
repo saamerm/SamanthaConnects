@@ -1,7 +1,5 @@
 /**
  * SAMANTHACONNECTS.COM — Interactive Behavior & Accessibility Enhancements
- * Vanilla JS: Mobile Nav, Service Pillar Tabs, Portfolio Filtering,
- * Scroll Reveal Animations, Subtle Metric Animation, and Contact Handling.
  */
 
 (function () {
@@ -9,17 +7,13 @@
 
   const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  /* ------------------------------------------------------------------------
-     1. Footer Year
-     ------------------------------------------------------------------------ */
+  /* 1. Footer Year */
   const yearEl = document.getElementById("current-year");
   if (yearEl) {
     yearEl.textContent = String(new Date().getFullYear());
   }
 
-  /* ------------------------------------------------------------------------
-     2. Accessible Mobile Navigation Menu
-     ------------------------------------------------------------------------ */
+  /* 2. Accessible Mobile Navigation */
   const navToggle = document.querySelector(".nav-toggle");
   const primaryNav = document.getElementById("primary-nav");
 
@@ -34,12 +28,10 @@
       navToggle.setAttribute("aria-expanded", String(isOpen));
     });
 
-    // Close menu when an anchor link is clicked
     primaryNav.querySelectorAll("a").forEach((link) => {
       link.addEventListener("click", closeMenu);
     });
 
-    // Close menu with Escape key
     document.addEventListener("keydown", (event) => {
       if (event.key === "Escape" && primaryNav.classList.contains("is-open")) {
         closeMenu();
@@ -48,9 +40,7 @@
     });
   }
 
-  /* ------------------------------------------------------------------------
-     3. Interactive Service Pillar Tabs (with Keyboard Navigation)
-     ------------------------------------------------------------------------ */
+  /* 3. Interactive Service Pillar Tabs */
   const tabs = Array.from(document.querySelectorAll('.pillar-tab[role="tab"]'));
   const panels = Array.from(document.querySelectorAll('.pillar-panel[role="tabpanel"]'));
 
@@ -95,7 +85,6 @@
     });
   });
 
-  // Pre-select Service Interest dropdown when clicking pillar CTAs
   const serviceSelect = document.getElementById("service-interest");
   document.querySelectorAll("[data-prefill-service]").forEach((trigger) => {
     trigger.addEventListener("click", () => {
@@ -107,9 +96,7 @@
     });
   });
 
-  /* ------------------------------------------------------------------------
-     4. Portfolio Category Filter Tags
-     ------------------------------------------------------------------------ */
+  /* 4. Engagement Category Filtering */
   const filterButtons = Array.from(document.querySelectorAll(".filter-btn[data-filter]"));
   const portfolioCards = Array.from(document.querySelectorAll(".portfolio-card[data-category]"));
 
@@ -131,9 +118,7 @@
     });
   });
 
-  /* ------------------------------------------------------------------------
-     5. Scroll-Triggered Reveal Animations & Subtle Metric Count-Up
-     ------------------------------------------------------------------------ */
+  /* 5. Scroll Reveals & Metric Count-Up */
   const revealElements = Array.from(document.querySelectorAll("[data-reveal]"));
   const metricNumbers = Array.from(document.querySelectorAll(".metric-number[data-count-target]"));
 
@@ -204,9 +189,7 @@
     metricNumbers.forEach((el) => metricObserver.observe(el));
   }
 
-  /* ------------------------------------------------------------------------
-     6. Contact Form Submission (Formspree + Automatic Mailto Fallback)
-     ------------------------------------------------------------------------ */
+  /* 6. Contact Form (Formspree + Automatic Mailto Fallback) */
   const contactForm = document.getElementById("contact-form");
   const formStatus = document.getElementById("form-status");
 
@@ -229,7 +212,6 @@
       const service = String(formData.get("service_interest") || "").trim();
       const message = String(formData.get("message") || "").trim();
 
-      // If Formspree endpoint hasn't been configured yet, gracefully open mailto
       if (!actionUrl || actionUrl.includes("YOUR_FORMSPREE_ID")) {
         const subject = encodeURIComponent(`[SamanthaConnects] ${service} Inquiry from ${name}`);
         const body = encodeURIComponent(
